@@ -1,0 +1,34 @@
+[project]
+name = "cv-factory"
+version = "0.1.0"
+description = "Automated computer vision model factory"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "sqlalchemy>=2.0.30",
+  "psycopg[binary]>=3.2",
+  "alembic>=1.13",
+  "python-multipart>=0.0.9",
+  "opencv-python-headless>=4.10",
+  "numpy>=1.26",
+  "pycocotools>=2.0",  # test-split evaluation (COCO mAP); small, no torch needed
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "pillow>=10"]  # pillow: only for the tools/sam3_server tests
+# Training + RF-DETR inference: ~1 GB installed, plus ~3 GB free for weights and checkpoints.
+# rfdetr is pinned to a minor version: the trainer hooks into its Lightning Trainer and passes its train() kwargs by name.
+ml = ["torch>=2.5", "torchvision>=0.20", "rfdetr[train]>=1.13,<1.14"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

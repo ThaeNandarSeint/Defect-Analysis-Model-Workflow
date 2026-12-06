@@ -1,0 +1,14 @@
+/* Tailwind for layout utilities only; Mantine owns base styles, so skip Tailwind preflight. */
+@layer theme, base, mantine, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+:root {
+  --viz-series-1: #338ced;
+  --viz-series-2: #e76624;
+  --viz-series-3: #00a888;
+  --viz-text-secondary: #9c9c9c;
+  --viz-grid: #2c2e33;
+}
+body { background: var(--mantine-color-dark-8); }
+.mono { font-family: var(--mantine-font-family-monospace); }

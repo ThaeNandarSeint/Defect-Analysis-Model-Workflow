@@ -1,0 +1,39 @@
+# Local: run only `db` and keep API + worker native (MPS is not visible inside Docker on macOS).
+# Linux/CUDA hosts: `docker compose --profile full up`.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cvfactory
+      POSTGRES_PASSWORD: cvfactory
+      POSTGRES_DB: cvfactory
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cvfactory"]
+      interval: 5s
+      retries: 10
+
+  api:
+    profiles: [full]
+    build: ./backend
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      CVF_DATABASE_URL: postgresql+psycopg://cvfactory:cvfactory@db:5432/cvfactory
+      CVF_STORAGE_ROOT: /data
+    volumes: [./data:/data]
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy } }
+
+  worker:
+    profiles: [full]
+    build: ./backend
+    command: python -m app.worker --queues cpu
+    environment:
+      CVF_DATABASE_URL: postgresql+psycopg://cvfactory:cvfactory@db:5432/cvfactory
+      CVF_STORAGE_ROOT: /data
+    volumes: [./data:/data]
+    depends_on: { db: { condition: service_healthy } }
+
+volumes:
+  pgdata:
